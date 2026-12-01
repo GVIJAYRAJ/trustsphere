@@ -1,0 +1,594 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 150));
+    }
+
+    function isGroupMember(groupId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/familyGroups/$(groupId)/members/$(request.auth.uid));
+    }
+
+    function isGroupCreator(groupId) {
+      return isVerifiedUser() &&
+        get(/databases/$(database)/documents/familyGroups/$(groupId)).data.createdBy == request.auth.uid;
+    }
+
+    function isGroupAdmin(groupId) {
+      return isGroupMember(groupId) &&
+        get(/databases/$(database)/documents/familyGroups/$(groupId)/members/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // 1. User Profiles (Owner-only PII isolation)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'preferredLanguage', 'acceptedTerms', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'phoneNumber', 'photoURL', 'preferredLanguage',
+          'acceptedTerms', 'activeGroupId', 'notifySafeZones', 'notifyJourneys',
+          'notifySos', 'notifyLowBattery', 'hideAddressOnLockScreen', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 32)) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.preferredLanguage in ['en', 'ta'] &&
+        data.acceptedTerms is bool &&
+        (!('activeGroupId' in data) || (data.activeGroupId is string && data.activeGroupId.size() <= 128)) &&
+        (!('notifySafeZones' in data) || data.notifySafeZones is bool) &&
+        (!('notifyJourneys' in data) || data.notifyJourneys is bool) &&
+        (!('notifySos' in data) || data.notifySos is bool) &&
+        (!('notifyLowBattery' in data) || data.notifyLowBattery is bool) &&
+        (!('hideAddressOnLockScreen' in data) || data.hideAddressOnLockScreen is bool) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'phoneNumber', 'photoURL', 'preferredLanguage', 'acceptedTerms',
+          'activeGroupId', 'notifySafeZones', 'notifyJourneys', 'notifySos',
+          'notifyLowBattery', 'hideAddressOnLockScreen', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // 2. Family Groups
+    function isValidFamilyGroup(data) {
+      return data.keys().hasAll(['id', 'groupName', 'createdBy', 'inviteCode', 'memberUids', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'groupName', 'createdBy', 'inviteCode', 'memberUids', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 80 &&
+        isValidId(data.createdBy) &&
+        isValidId(data.inviteCode) && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 32 &&
+        isBoundedStringList(data.memberUids, 25) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /familyGroups/{groupId} {
+      allow get: if isValidId(groupId) && isVerifiedUser() &&
+        (request.auth.uid in existing().memberUids || existing().createdBy == request.auth.uid);
+      allow list: if isVerifiedUser() && request.auth.uid in resource.data.memberUids;
+      allow create: if isValidId(groupId) && isVerifiedUser() &&
+        isValidFamilyGroup(incoming()) &&
+        incoming().id == groupId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().memberUids.size() == 1 &&
+        request.auth.uid in incoming().memberUids &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/familyGroups/$(groupId)/members/$(request.auth.uid));
+      allow update: if isValidId(groupId) && isVerifiedUser() &&
+        isValidFamilyGroup(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin renames group, rotates inviteCode, or removes a member
+          (isGroupAdmin(groupId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['groupName', 'inviteCode', 'memberUids', 'updatedAt'])) ||
+          // Action 2: Invited member joins via valid active invitation (atomic with member doc creation)
+          (!(request.auth.uid in existing().memberUids) &&
+            request.auth.uid in incoming().memberUids &&
+            incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+            incoming().memberUids.hasAll(existing().memberUids) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+            exists(/databases/$(database)/documents/familyInvitations/$(existing().inviteCode)) &&
+            get(/databases/$(database)/documents/familyInvitations/$(existing().inviteCode)).data.groupId == groupId &&
+            get(/databases/$(database)/documents/familyInvitations/$(existing().inviteCode)).data.status == 'active' &&
+            existsAfter(/databases/$(database)/documents/familyGroups/$(groupId)/members/$(request.auth.uid))) ||
+          // Action 3: Existing member leaves group (cannot remove or add others)
+          (request.auth.uid in existing().memberUids &&
+            !(request.auth.uid in incoming().memberUids) &&
+            incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+            existing().memberUids.hasAll(incoming().memberUids) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+        );
+      allow delete: if isValidId(groupId) && isVerifiedUser() &&
+        existing().createdBy == request.auth.uid;
+
+      // 3. Family Members subcollection (Consent-first location privacy)
+      function isValidFamilyMember(data) {
+        return data.keys().hasAll([
+            'uid', 'groupId', 'displayName', 'role', 'sharingEnabled',
+            'sharingDuration', 'safetyStatus', 'joinedAt', 'updatedAt'
+          ]) &&
+          data.keys().hasOnly([
+            'uid', 'groupId', 'displayName', 'photoURL', 'role', 'sharingEnabled',
+            'sharingDuration', 'sharingExpiresAt', 'latitude', 'longitude',
+            'accuracy', 'locationUpdatedAt', 'batteryLevel', 'batteryCharging',
+            'batteryUpdatedAt', 'safetyStatus', 'joinedAt', 'updatedAt'
+          ]) &&
+          isValidId(data.uid) &&
+          isValidId(data.groupId) &&
+          data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+          (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+          data.role in ['admin', 'member'] &&
+          data.sharingEnabled is bool &&
+          data.sharingDuration in ['15m', '1h', '4h', 'manual', 'off'] &&
+          (!('sharingExpiresAt' in data) || data.sharingExpiresAt is number) &&
+          (!('latitude' in data) || data.latitude is number) &&
+          (!('longitude' in data) || data.longitude is number) &&
+          (!('accuracy' in data) || data.accuracy is number) &&
+          (!('locationUpdatedAt' in data) || data.locationUpdatedAt is number) &&
+          (!('batteryLevel' in data) || (data.batteryLevel is number && data.batteryLevel >= 0 && data.batteryLevel <= 100)) &&
+          (!('batteryCharging' in data) || data.batteryCharging is bool) &&
+          (!('batteryUpdatedAt' in data) || data.batteryUpdatedAt is number) &&
+          data.safetyStatus in ['safe', 'in_journey', 'sos', 'offline'] &&
+          data.joinedAt is timestamp &&
+          data.updatedAt is timestamp;
+      }
+
+      match /members/{memberUid} {
+        allow get: if isValidId(groupId) && isValidId(memberUid) &&
+          (isOwner(memberUid) || isGroupMember(groupId) || isGroupCreator(groupId));
+        allow list: if isValidId(groupId) && (isGroupMember(groupId) || isGroupCreator(groupId));
+        allow create: if isValidId(groupId) && isValidId(memberUid) &&
+          isOwner(memberUid) &&
+          isValidFamilyMember(incoming()) &&
+          incoming().uid == memberUid &&
+          incoming().groupId == groupId &&
+          incoming().joinedAt == request.time &&
+          incoming().updatedAt == request.time && (
+            // Group creator adds themselves as admin (atomic via getAfter or repair)
+            (incoming().role == 'admin' &&
+              getAfter(/databases/$(database)/documents/familyGroups/$(groupId)).data.createdBy == request.auth.uid) ||
+            // Invited member joins with role == 'member'
+            (incoming().role == 'member' &&
+              request.auth.uid in getAfter(/databases/$(database)/documents/familyGroups/$(groupId)).data.memberUids)
+          );
+        allow update: if isValidId(groupId) && isValidId(memberUid) &&
+          isGroupMember(groupId) &&
+          isValidFamilyMember(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().groupId == existing().groupId &&
+          incoming().joinedAt == existing().joinedAt &&
+          incoming().updatedAt == request.time && (
+            // Action 1: Member updates their own sharing state, coordinates, battery, or display name (Admin CANNOT force sharingEnabled)
+            (request.auth.uid == memberUid &&
+              incoming().role == existing().role &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'displayName', 'photoURL', 'sharingEnabled', 'sharingDuration',
+                'sharingExpiresAt', 'latitude', 'longitude', 'accuracy',
+                'locationUpdatedAt', 'batteryLevel', 'batteryCharging',
+                'batteryUpdatedAt', 'safetyStatus', 'updatedAt'
+              ])) ||
+            // Action 2: Group admin promotes/demotes role ONLY (never touching location or sharing)
+            (isGroupAdmin(groupId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']))
+          );
+        allow delete: if isValidId(groupId) && isValidId(memberUid) &&
+          (isOwner(memberUid) || isGroupAdmin(groupId));
+      }
+    }
+
+    // 4. Family Invitations
+    function isValidFamilyInvitation(data) {
+      return data.keys().hasAll(['inviteCode', 'groupId', 'groupName', 'invitedBy', 'invitedByName', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['inviteCode', 'groupId', 'groupName', 'invitedBy', 'invitedByName', 'invitedEmail', 'status', 'createdAt']) &&
+        isValidId(data.inviteCode) && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 32 &&
+        isValidId(data.groupId) &&
+        data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 80 &&
+        isValidId(data.invitedBy) &&
+        data.invitedByName is string && data.invitedByName.size() >= 1 && data.invitedByName.size() <= 100 &&
+        (!('invitedEmail' in data) || (data.invitedEmail is string && data.invitedEmail.size() <= 150)) &&
+        data.status in ['active', 'revoked'] &&
+        data.createdAt is timestamp;
+    }
+
+    match /familyInvitations/{inviteCode} {
+      allow get: if isValidId(inviteCode) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.invitedBy == request.auth.uid;
+      allow create: if isValidId(inviteCode) && isVerifiedUser() &&
+        isValidFamilyInvitation(incoming()) &&
+        incoming().inviteCode == inviteCode &&
+        incoming().invitedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (isGroupMember(incoming().groupId) ||
+          existsAfter(/databases/$(database)/documents/familyGroups/$(incoming().groupId)/members/$(request.auth.uid)));
+      allow update: if isValidId(inviteCode) && isVerifiedUser() &&
+        isValidFamilyInvitation(incoming()) &&
+        existing().invitedBy == request.auth.uid &&
+        existing().status == 'active' &&
+        incoming().inviteCode == existing().inviteCode &&
+        incoming().groupId == existing().groupId &&
+        incoming().invitedBy == existing().invitedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inviteCode) && isVerifiedUser() &&
+        existing().invitedBy == request.auth.uid;
+    }
+
+    // 5. Safe Journeys
+    function isValidJourney(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'userName', 'groupId', 'viewerUids',
+          'startLabel', 'destinationLabel', 'expectedArrivalAt',
+          'status', 'startedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'userName', 'groupId', 'viewerUids',
+          'startLabel', 'destinationLabel', 'startLat', 'startLng',
+          'destLat', 'destLng', 'expectedArrivalAt', 'status',
+          'notes', 'startedAt', 'completedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+        data.groupId is string && data.groupId.size() <= 128 &&
+        isBoundedStringList(data.viewerUids, 25) &&
+        data.startLabel is string && data.startLabel.size() >= 1 && data.startLabel.size() <= 200 &&
+        data.destinationLabel is string && data.destinationLabel.size() >= 1 && data.destinationLabel.size() <= 200 &&
+        (!('startLat' in data) || data.startLat is number) &&
+        (!('startLng' in data) || data.startLng is number) &&
+        (!('destLat' in data) || data.destLat is number) &&
+        (!('destLng' in data) || data.destLng is number) &&
+        data.expectedArrivalAt is number &&
+        data.status in ['active', 'arrived', 'overdue', 'ended'] &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        data.startedAt is timestamp &&
+        (!('completedAt' in data) || data.completedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /journeys/{journeyId} {
+      allow get: if isValidId(journeyId) && isVerifiedUser() &&
+        (existing().userId == request.auth.uid || request.auth.uid in existing().viewerUids);
+      allow list: if isVerifiedUser() &&
+        (resource.data.userId == request.auth.uid || request.auth.uid in resource.data.viewerUids);
+      allow create: if isValidId(journeyId) && isVerifiedUser() &&
+        isValidJourney(incoming()) &&
+        incoming().id == journeyId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().startedAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(journeyId) && isVerifiedUser() &&
+        isValidJourney(incoming()) &&
+        existing().userId == request.auth.uid &&
+        existing().status in ['active', 'overdue'] &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().startedAt == existing().startedAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'completedAt', 'updatedAt']);
+      allow delete: if isValidId(journeyId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 6. Safe Zones (Owner-only geofences)
+    function isValidSafeZone(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'name', 'category', 'latitude', 'longitude',
+          'radiusMeters', 'isEnabled', 'notifyArrival', 'notifyDeparture',
+          'lastInsideState', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'name', 'category', 'latitude', 'longitude',
+          'radiusMeters', 'isEnabled', 'notifyArrival', 'notifyDeparture',
+          'lastInsideState', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.category in ['home', 'college', 'school', 'office', 'hospital', 'custom'] &&
+        data.latitude is number &&
+        data.longitude is number &&
+        data.radiusMeters is number && data.radiusMeters >= 50 && data.radiusMeters <= 5000 &&
+        data.isEnabled is bool &&
+        data.notifyArrival is bool &&
+        data.notifyDeparture is bool &&
+        data.lastInsideState in ['inside', 'outside', 'unknown'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /safeZones/{zoneId} {
+      allow get: if isValidId(zoneId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(zoneId) && isVerifiedUser() &&
+        isValidSafeZone(incoming()) &&
+        incoming().id == zoneId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(zoneId) && isVerifiedUser() &&
+        isValidSafeZone(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'latitude', 'longitude', 'radiusMeters',
+          'isEnabled', 'notifyArrival', 'notifyDeparture', 'lastInsideState', 'updatedAt'
+        ]);
+      allow delete: if isValidId(zoneId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 7. Emergency Contacts (Owner-only)
+    function isValidEmergencyContact(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'relationship', 'source', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'name', 'email', 'phone', 'relationship', 'source', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+        data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 60 &&
+        data.source in ['manual', 'google_contacts'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /emergencyContacts/{contactId} {
+      allow get: if isValidId(contactId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(contactId) && isVerifiedUser() &&
+        isValidEmergencyContact(incoming()) &&
+        incoming().id == contactId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(contactId) && isVerifiedUser() &&
+        isValidEmergencyContact(incoming()) &&
+        existing().userId == request.auth.uid &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'phone', 'relationship', 'updatedAt']);
+      allow delete: if isValidId(contactId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 8. Emergency SOS Alerts
+    function isValidSosAlert(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'userName', 'groupId', 'viewerUids',
+          'message', 'status', 'acknowledgedBy', 'emailDispatched',
+          'activatedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'userName', 'groupId', 'viewerUids',
+          'latitude', 'longitude', 'accuracy', 'message', 'status',
+          'acknowledgedBy', 'emailDispatched', 'activatedAt', 'resolvedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+        data.groupId is string && data.groupId.size() <= 128 &&
+        isBoundedStringList(data.viewerUids, 25) &&
+        (!('latitude' in data) || data.latitude is number) &&
+        (!('longitude' in data) || data.longitude is number) &&
+        (!('accuracy' in data) || data.accuracy is number) &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.status in ['active', 'acknowledged', 'resolved', 'cancelled'] &&
+        isBoundedStringList(data.acknowledgedBy, 25) &&
+        data.emailDispatched is bool &&
+        data.activatedAt is timestamp &&
+        (!('resolvedAt' in data) || data.resolvedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /sosAlerts/{alertId} {
+      allow get: if isValidId(alertId) && isVerifiedUser() &&
+        (existing().userId == request.auth.uid || request.auth.uid in existing().viewerUids);
+      allow list: if isVerifiedUser() &&
+        (resource.data.userId == request.auth.uid || request.auth.uid in resource.data.viewerUids);
+      allow create: if isValidId(alertId) && isVerifiedUser() &&
+        isValidSosAlert(incoming()) &&
+        incoming().id == alertId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active' &&
+        incoming().acknowledgedBy.size() == 0 &&
+        incoming().activatedAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(alertId) && isVerifiedUser() &&
+        isValidSosAlert(incoming()) &&
+        existing().status in ['active', 'acknowledged'] &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().activatedAt == existing().activatedAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Owner updates status (resolve/cancel), message, or emailDispatched
+          (existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'message', 'emailDispatched', 'resolvedAt', 'updatedAt'])) ||
+          // Action 2: Family viewer acknowledges the active SOS alert
+          (request.auth.uid in existing().viewerUids &&
+            incoming().status == 'acknowledged' &&
+            request.auth.uid in incoming().acknowledgedBy &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acknowledgedBy', 'updatedAt']))
+        );
+      allow delete: if isValidId(alertId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 9. Notifications
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'viewerUids', 'title', 'message', 'type', 'isRead', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'viewerUids', 'title', 'message', 'type', 'isRead', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        isBoundedStringList(data.viewerUids, 25) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+        data.type in ['invitation', 'sharing', 'journey', 'sos', 'safe_zone', 'low_battery', 'system'] &&
+        data.isRead is bool &&
+        data.createdAt is timestamp;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isVerifiedUser() &&
+        (existing().userId == request.auth.uid || request.auth.uid in existing().viewerUids);
+      allow list: if isVerifiedUser() &&
+        (resource.data.userId == request.auth.uid || request.auth.uid in resource.data.viewerUids);
+      allow create: if isValidId(notificationId) && isVerifiedUser() &&
+        isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId) && isVerifiedUser() &&
+        isValidNotification(incoming()) &&
+        (existing().userId == request.auth.uid || request.auth.uid in existing().viewerUids) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isValidId(notificationId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 10. AI Conversations (Owner-only)
+    function isValidAiMessage(data) {
+      return data.keys().hasAll(['id', 'userId', 'role', 'content', 'language', 'modelUsed', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'role', 'content', 'language', 'modelUsed', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.role in ['user', 'assistant'] &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 6000 &&
+        data.language in ['en', 'ta'] &&
+        data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 80 &&
+        data.createdAt is timestamp;
+    }
+
+    match /aiConversations/{messageId} {
+      allow get: if isValidId(messageId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(messageId) && isVerifiedUser() &&
+        isValidAiMessage(incoming()) &&
+        incoming().id == messageId &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 11. Safe Zone Entry/Exit History (Owner-only, immutable log)
+    function isValidSafeZoneHistoryEvent(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'zoneId', 'zoneName', 'zoneCategory', 'eventType', 'recordedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'zoneId', 'zoneName', 'zoneCategory', 'eventType',
+          'latitude', 'longitude', 'recordedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        isValidId(data.zoneId) &&
+        data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 80 &&
+        data.zoneCategory in ['home', 'college', 'school', 'office', 'hospital', 'custom'] &&
+        data.eventType in ['entered', 'exited'] &&
+        (!('latitude' in data) || data.latitude is number) &&
+        (!('longitude' in data) || data.longitude is number) &&
+        data.recordedAt is timestamp;
+    }
+
+    match /safeZoneHistory/{eventId} {
+      allow get: if isValidId(eventId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(eventId) && isVerifiedUser() &&
+        isValidSafeZoneHistoryEvent(incoming()) &&
+        incoming().id == eventId &&
+        incoming().userId == request.auth.uid &&
+        incoming().recordedAt == request.time &&
+        exists(/databases/$(database)/documents/safeZones/$(incoming().zoneId)) &&
+        get(/databases/$(database)/documents/safeZones/$(incoming().zoneId)).data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+
+    // 12. Device Battery Usage History (Owner-only, immutable telemetry samples)
+    function isValidBatteryHistorySample(data) {
+      return data.keys().hasAll(['id', 'userId', 'level', 'charging', 'recordedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'level', 'charging', 'recordedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.level is number && data.level >= 0 && data.level <= 100 &&
+        data.charging is bool &&
+        data.recordedAt is timestamp;
+    }
+
+    match /batteryHistory/{sampleId} {
+      allow get: if isValidId(sampleId) && isVerifiedUser() && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(sampleId) && isVerifiedUser() &&
+        isValidBatteryHistorySample(incoming()) &&
+        incoming().id == sampleId &&
+        incoming().userId == request.auth.uid &&
+        incoming().recordedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(sampleId) && isVerifiedUser() &&
+        existing().userId == request.auth.uid;
+    }
+  }
+}

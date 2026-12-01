@@ -1,0 +1,6 @@
+{
+  "name": "SafeCircle",
+  "description": "AI-powered intelligent family safety network with live GPS sharing, safe journey tracking, geofenced safe zones, emergency SOS, Gmail and Google Contacts integration, and a bilingual Tamil and English Gemini safety assistant.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

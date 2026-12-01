@@ -1,0 +1,281 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, language, notification, and privacy preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta"] },
+        "acceptedTerms": { "type": "boolean" },
+        "activeGroupId": { "type": "string", "maxLength": 128 },
+        "notifySafeZones": { "type": "boolean" },
+        "notifyJourneys": { "type": "boolean" },
+        "notifySos": { "type": "boolean" },
+        "notifyLowBattery": { "type": "boolean" },
+        "hideAddressOnLockScreen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "preferredLanguage", "acceptedTerms", "createdAt", "updatedAt"]
+    },
+    "FamilyGroup": {
+      "title": "FamilyGroup",
+      "description": "Trusted family circle container with bounded member UID list for secure queries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "groupName", "createdBy", "inviteCode", "memberUids", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Family circle member record containing role and explicit consent-controlled sharing state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "sharingEnabled": { "type": "boolean" },
+        "sharingDuration": { "type": "string", "enum": ["15m", "1h", "4h", "manual", "off"] },
+        "sharingExpiresAt": { "type": "number" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "locationUpdatedAt": { "type": "number" },
+        "batteryLevel": { "type": "number" },
+        "batteryCharging": { "type": "boolean" },
+        "batteryUpdatedAt": { "type": "number" },
+        "safetyStatus": { "type": "string", "enum": ["safe", "in_journey", "sos", "offline"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "groupId", "displayName", "role", "sharingEnabled", "sharingDuration", "safetyStatus", "joinedAt", "updatedAt"]
+    },
+    "FamilyInvitation": {
+      "title": "FamilyInvitation",
+      "description": "Invitation code record for joining a family circle.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "invitedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invitedByName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "invitedEmail": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "groupId", "groupName", "invitedBy", "invitedByName", "status", "createdAt"]
+    },
+    "Journey": {
+      "title": "Journey",
+      "description": "Safe journey tracking session with route coordinates, expected arrival, and completion state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "viewerUids": { "type": "array" },
+        "startLabel": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "destinationLabel": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "startLat": { "type": "number" },
+        "startLng": { "type": "number" },
+        "destLat": { "type": "number" },
+        "destLng": { "type": "number" },
+        "expectedArrivalAt": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "arrived", "overdue", "ended"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "groupId", "viewerUids", "startLabel", "destinationLabel", "expectedArrivalAt", "status", "startedAt", "updatedAt"]
+    },
+    "SafeZone": {
+      "title": "SafeZone",
+      "description": "Geofenced safe location with configurable radius and arrival/departure alert settings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["home", "college", "school", "office", "hospital", "custom"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "isEnabled": { "type": "boolean" },
+        "notifyArrival": { "type": "boolean" },
+        "notifyDeparture": { "type": "boolean" },
+        "lastInsideState": { "type": "string", "enum": ["inside", "outside", "unknown"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "category", "latitude", "longitude", "radiusMeters", "isEnabled", "notifyArrival", "notifyDeparture", "lastInsideState", "createdAt", "updatedAt"]
+    },
+    "EmergencyContact": {
+      "title": "EmergencyContact",
+      "description": "Trusted personal or Google-Contacts-imported emergency contact.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "relationship": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "source": { "type": "string", "enum": ["manual", "google_contacts"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "relationship", "source", "createdAt", "updatedAt"]
+    },
+    "SosAlert": {
+      "title": "SosAlert",
+      "description": "Emergency SOS alert record with acknowledgements and terminal resolution state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "viewerUids": { "type": "array" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved", "cancelled"] },
+        "acknowledgedBy": { "type": "array" },
+        "emailDispatched": { "type": "boolean" },
+        "activatedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "groupId", "viewerUids", "message", "status", "acknowledgedBy", "emailDispatched", "activatedAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Safety notification event for journeys, SOS alerts, safe zones, and invitations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "viewerUids": { "type": "array" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "type": { "type": "string", "enum": ["invitation", "sharing", "journey", "sos", "safe_zone", "low_battery", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "viewerUids", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "AiConversationMessage": {
+      "title": "AiConversationMessage",
+      "description": "Multi-turn AI safety assistant conversation turn stored per user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "language": { "type": "string", "enum": ["en", "ta"] },
+        "modelUsed": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "role", "content", "language", "modelUsed", "createdAt"]
+    },
+    "SafeZoneHistoryEvent": {
+      "title": "SafeZoneHistoryEvent",
+      "description": "Timestamped entry and exit event log when a user enters or leaves a Safe Zone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "zoneId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "zoneName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "zoneCategory": { "type": "string", "enum": ["home", "college", "school", "office", "hospital", "custom"] },
+        "eventType": { "type": "string", "enum": ["entered", "exited"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "zoneId", "zoneName", "zoneCategory", "eventType", "recordedAt"]
+    },
+    "BatteryHistorySample": {
+      "title": "BatteryHistorySample",
+      "description": "Timestamped device battery percentage and charging state snapshot for 24-hour usage history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "number" },
+        "charging": { "type": "boolean" },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "level", "charging", "recordedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile and preferences."
+    },
+    "/familyGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/FamilyGroup" },
+      "description": "Trusted family circles."
+    },
+    "/familyGroups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Family circle members and consent-based sharing coordinates."
+    },
+    "/familyInvitations/{inviteCode}": {
+      "schema": { "$ref": "#/entities/FamilyInvitation" },
+      "description": "Invite code lookup documents for joining a family circle."
+    },
+    "/journeys/{journeyId}": {
+      "schema": { "$ref": "#/entities/Journey" },
+      "description": "Safe journey tracking records."
+    },
+    "/safeZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/SafeZone" },
+      "description": "Geofenced safe zone circles."
+    },
+    "/emergencyContacts/{contactId}": {
+      "schema": { "$ref": "#/entities/EmergencyContact" },
+      "description": "User emergency contacts."
+    },
+    "/sosAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SosAlert" },
+      "description": "Emergency SOS alerts."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Safety notifications for users and family viewers."
+    },
+    "/aiConversations/{messageId}": {
+      "schema": { "$ref": "#/entities/AiConversationMessage" },
+      "description": "Bilingual AI safety assistant chat history."
+    },
+    "/safeZoneHistory/{eventId}": {
+      "schema": { "$ref": "#/entities/SafeZoneHistoryEvent" },
+      "description": "Timestamped Safe Zone entry and exit history events."
+    },
+    "/batteryHistory/{sampleId}": {
+      "schema": { "$ref": "#/entities/BatteryHistorySample" },
+      "description": "Timestamped device battery usage samples for 24-hour drain analytics."
+    }
+  }
+}

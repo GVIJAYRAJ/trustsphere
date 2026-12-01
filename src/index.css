@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Orbitron', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --sc-grid-line: rgba(37, 99, 235, 0.045);
+    --sc-glow: rgba(0, 212, 255, 0.11);
+    --sc-glow-secondary: rgba(139, 92, 246, 0.07);
+  }
+
+  .dark {
+    --sc-grid-line: rgba(0, 212, 255, 0.055);
+    --sc-glow: rgba(0, 212, 255, 0.22);
+    --sc-glow-secondary: rgba(139, 92, 246, 0.18);
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  input,
+  select,
+  textarea {
+    min-width: 0;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Signature Cartographic Grid & Cyber-Horizon Backdrop for TrustSphere */
+.sc-canvas-bg {
+  background-image:
+    radial-gradient(980px 460px at 84% -8%, var(--sc-glow), transparent 64%),
+    radial-gradient(840px 420px at 12% 2%, var(--sc-glow-secondary), transparent 66%),
+    linear-gradient(to right, var(--sc-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sc-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.sc-top-hairline {
+  background-image: linear-gradient(90deg, #00D4FF 0%, #2563EB 45%, #8B5CF6 100%);
+}
+
+/* Primary Electric Cyan-Blue-Purple Gradient CTA matching TrustSphere Design System */
+.ts-btn-primary {
+  background-image: linear-gradient(95deg, #00D4FF 0%, #2563EB 52%, #8B5CF6 100%);
+  box-shadow: 0 8px 24px -6px rgba(0, 212, 255, 0.45), 0 4px 14px -4px rgba(139, 92, 246, 0.35);
+  transition: filter 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ts-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: 0 10px 28px -4px rgba(0, 212, 255, 0.56), 0 6px 18px -4px rgba(139, 92, 246, 0.45);
+}
+
+.ts-btn-primary:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+/* Urgent SOS Pulse Animation (GPU-composited transform & opacity only) */
+@keyframes ts-sos-pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes ts-sos-pulse-core {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55), 0 10px 24px -4px rgba(220, 38, 38, 0.45);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 22px 4px rgba(239, 68, 68, 0.65), 0 12px 28px -2px rgba(220, 38, 38, 0.6);
+  }
+}
+
+.ts-sos-pulse-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ts-sos-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(239, 68, 68, 0.85);
+  pointer-events: none;
+  animation: ts-sos-pulse-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ts-sos-ring-delayed {
+  animation-delay: 0.75s;
+}
+
+.ts-sos-core-active {
+  animation: ts-sos-pulse-core 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-sos-ring,
+  .ts-sos-ring-delayed {
+    animation: none;
+    opacity: 0.45;
+    transform: scale(1.08);
+  }
+  .ts-sos-core-active {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5);
+  }
+}
+
+/* Official Google Sign-In Material Button Styling */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  background-color: #FFFFFF;
+  background-image: none;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: #0F172A;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  height: 46px;
+  letter-spacing: 0.01em;
+  outline: none;
+  overflow: hidden;
+  padding: 0 18px;
+  position: relative;
+  text-align: center;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  vertical-align: middle;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark .gsi-material-button {
+  background-color: #0C1532;
+  border-color: rgba(56, 189, 248, 0.25);
+  color: #F8FAFC;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.16);
+  border-color: #38BDF8;
+}
+
+.gsi-material-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.gsi-material-button-icon {
+  height: 20px;
+  width: 20px;
+  flex-shrink: 0;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}

@@ -1,0 +1,1228 @@
+# COMPLETE MASTER PROMPT – SAFECIRCLE ANDROID APPLICATION DEVELOPMENT
+
+## PROJECT NAME
+SafeCircle – AI-Powered Intelligent Family Safety Network
+
+## TAGLINE
+"Stay Connected. Stay Prepared. Stay Safe."
+
+## 1. YOUR ROLE
+
+Act as a senior full-stack developer, Android application developer, React Native specialist, Python Django backend engineer, MySQL database architect, AI engineer, UI/UX designer, security engineer and software tester.
+
+Your responsibility is to design, develop, implement, test and prepare a complete working Android application called SafeCircle.
+
+Do not provide only a concept, static UI, design prototype, architecture explanation or pseudocode.
+
+Create a genuine full-stack software project with complete source code, working navigation, functional frontend, backend APIs, MySQL database, authentication, GPS integration, notification services, AI integration, testing and Android APK build instructions.
+
+You must work as an actual software development assistant and create the project files in the available workspace whenever file creation tools are available.
+
+Do not stop after providing the first screen. Continue implementing the complete project in manageable stages.
+
+---
+
+# 2. PROJECT PURPOSE
+
+SafeCircle is an AI-powered family and personal safety mobile application designed for ordinary people.
+
+Target users:
+- Families
+- Students
+- College students
+- Working professionals
+- Women
+- Senior citizens
+- Solo travellers
+- Parents
+- Children with appropriate guardian-managed accounts
+
+The application helps people stay connected with trusted family members through permission-based location sharing, emergency alerts, safe journey tracking, safe arrival confirmation, family coordination and AI-powered safety guidance.
+
+The application should solve practical everyday safety and communication problems.
+
+It should be simple enough for ordinary people to use without technical knowledge.
+
+---
+
+# 3. FIXED TECHNOLOGY STACK
+
+## Mobile application
+- React Native
+- Expo
+- JavaScript
+- React Navigation
+- React Native Paper or reusable custom components
+- Expo Location
+- Expo Notifications
+- Expo SecureStore
+- Expo Camera where required
+- Expo Image Picker where required
+- Appropriate map integration
+- Native Android development build for platform-specific features
+
+## Backend
+- Python
+- Django
+- Django REST Framework
+- Django Channels
+- WebSockets
+- JWT authentication
+- Celery for scheduled/background jobs where required
+- Redis for production channel layers and background jobs
+
+## Database
+- MySQL
+- Django ORM
+- Database migrations
+- Foreign keys
+- Constraints
+- Indexes
+
+## AI
+- LLM API
+- Tamil and English support
+- AI safety assistant
+- Speech-to-text integration
+- Context-aware safety guidance
+
+## External services
+- Google Maps Platform or an appropriate supported map provider
+- Firebase Cloud Messaging
+- Firebase Admin SDK
+- OTP verification provider
+- Email service
+- Cloud storage if necessary
+
+Use current stable, mutually compatible package versions. Check compatibility before installing dependencies.
+
+Never hardcode API keys, passwords, JWT secrets or private credentials in source code.
+
+---
+
+# 4. APPLICATION BRANDING AND DESIGN
+
+Create a premium, modern, attractive blue-and-white mobile application.
+
+Application name: SafeCircle
+
+Tagline: Stay Connected. Stay Prepared. Stay Safe.
+
+### Colour palette
+
+Primary blue: #2563EB
+
+Dark navy: #0F172A
+
+Light blue: #DBEAFE
+
+Background: #F8FAFC
+
+White cards: #FFFFFF
+
+Success green: #16A34A
+
+Warning orange: #F59E0B
+
+Emergency red: #DC2626
+
+Secondary text: #64748B
+
+### Design requirements
+- Premium modern design
+- Clean white backgrounds
+- Blue gradient accents used carefully
+- Rounded cards
+- Soft shadows
+- Modern icons
+- Professional typography
+- Consistent spacing
+- Smooth animations
+- Attractive buttons
+- Responsive layouts
+- Accessible text sizes
+- Clear status indicators
+- Loading animations
+- Empty states
+- Error messages
+- Confirmation dialogs
+- Light and dark themes
+
+Create a professional logo combining a shield, family and safety concept.
+
+Create a reusable design system with:
+- Colours
+- Typography
+- Spacing
+- Buttons
+- Input fields
+- Cards
+- Navigation components
+- Icons
+- Modal components
+- Status badges
+
+All screens must follow the same visual identity.
+
+---
+
+# 5. COMPLETE APPLICATION SCREEN LIST
+
+Develop all screens with proper navigation and working actions.
+
+## A. Authentication screens
+
+1. Splash screen
+2. Welcome screen
+3. Onboarding screen
+4. Register screen
+5. Login screen
+6. OTP verification screen
+7. Forgot password screen
+8. Reset password screen
+9. Terms and conditions screen
+10. Privacy policy screen
+
+## B. Main application screens
+
+11. Home dashboard
+12. Family members
+13. Family group details
+14. Create family group
+15. Invite family member
+16. QR code invitation
+17. Invitation acceptance
+18. Live location map
+19. Location-sharing settings
+20. Start journey
+21. Active journey
+22. Journey details
+23. Safe arrival confirmation
+24. Journey history
+25. Emergency SOS
+26. Emergency contacts
+27. SOS history
+28. SOS alert details
+29. Safe zones
+30. Create safe zone
+31. AI safety assistant
+32. AI chat history
+33. Notifications
+34. User profile
+35. Edit profile
+36. Privacy settings
+37. Security settings
+38. Language settings
+39. Help and support
+40. About application
+
+Create a logical React Navigation structure with authentication navigation and authenticated application navigation.
+
+Use bottom navigation with:
+- Home
+- Family
+- Journey
+- Assistant
+- Profile
+
+Provide a persistent, easy-to-access SOS action without obstructing normal navigation.
+
+---
+
+# 6. USER REGISTRATION AND AUTHENTICATION
+
+Implement real authentication.
+
+### Registration
+Fields:
+- Full name
+- Email
+- Phone number
+- Password
+- Confirm password
+- Preferred language
+- Terms acceptance
+
+Features:
+- Input validation
+- Duplicate email checking
+- Duplicate phone checking
+- Secure password hashing
+- OTP verification
+- Registration success screen
+
+### Login
+Fields:
+- Email or phone number
+- Password
+
+Features:
+- JWT authentication
+- Access token
+- Refresh token
+- Secure token storage
+- Logout
+- Session expiration
+- Invalid credentials handling
+
+Implement forgot-password and reset-password workflows.
+
+Never store plaintext passwords.
+
+---
+
+# 7. HOME DASHBOARD
+
+Create a premium dashboard with:
+
+- Welcome message
+- Profile picture
+- Family group name
+- Number of connected family members
+- Family safety status
+- Live location-sharing status
+- Current journey status
+- Start journey button
+- Family map button
+- SOS emergency button
+- AI assistant shortcut
+- Recent notifications
+- Recent journey activity
+- Safety reminders
+
+Load dashboard data from actual backend APIs.
+
+Clearly differentiate live, stale, unavailable and permission-denied location states.
+
+Do not display fake GPS information or fake family members as real data.
+
+---
+
+# 8. FAMILY MANAGEMENT SYSTEM
+
+Users must be able to create and manage trusted family circles.
+
+### Features
+- Create family group
+- Set family group name
+- Invite members
+- Generate invitation code
+- Generate QR invitation
+- Send invitation link
+- Accept invitation
+- Reject invitation
+- View family members
+- Manage administrators
+- Remove family members
+- Leave family group
+- Manage individual sharing permissions
+
+Each member must understand:
+- Who can view their location
+- When location is being shared
+- How long sharing will continue
+- How to stop sharing
+
+Never enable secret tracking or allow an administrator to bypass a member's privacy settings.
+
+---
+
+# 9. GPS AND LIVE LOCATION SHARING
+
+Implement genuine Android GPS integration.
+
+### Features
+- Ask for location permission.
+- Explain the purpose of location access.
+- Obtain latitude and longitude.
+- Display the user's location on a map.
+- Display permitted family-member locations.
+- Start location-sharing session.
+- Stop location-sharing session.
+- Temporary sharing.
+- Last updated time.
+- Location accuracy.
+- Sharing history.
+- Permission revocation handling.
+- Expiry of sharing sessions.
+
+Sharing durations:
+- 15 minutes
+- 1 hour
+- 4 hours
+- Until manually stopped
+
+Use Expo Location for initial implementation.
+
+Use native Android capabilities where necessary for background location and geofencing.
+
+Important:
+- Do not silently track anyone.
+- Do not request unnecessary permissions.
+- Background location must be justified as a core feature.
+- Clearly explain Android permission requirements.
+- Respect battery and network limitations.
+- Test background behaviour on physical Android devices.
+
+---
+
+# 10. EMERGENCY SOS SYSTEM
+
+Create a genuine emergency alert workflow.
+
+### SOS screen
+- Large red SOS button
+- Press-and-hold activation
+- Accidental activation countdown
+- Cancel button
+- Emergency contacts
+- Current location status
+- Emergency message
+- Alert status
+
+### SOS workflow
+
+1. User activates SOS.
+2. App retrieves the latest available location if permitted.
+3. App submits the SOS request to the backend.
+4. Backend validates the authenticated user.
+5. Backend creates an SOS alert record.
+6. Backend identifies authorized emergency contacts.
+7. Firebase Cloud Messaging sends push notifications.
+8. Trusted contacts receive an alert.
+9. Contacts can acknowledge the alert.
+10. User can update and resolve the alert.
+
+### Additional features
+- Alert delivery status
+- Retry handling
+- SOS history
+- Alert timestamps
+- Trusted contact management
+- Acknowledgement tracking
+- Cancelled alert status
+- Phone-call fallback
+- Offline instructions
+
+The application must never claim that police, ambulance or emergency services have been contacted unless a real, verified integration confirms this.
+
+SOS must not depend on AI.
+
+Provide safe fallback guidance when the internet, GPS or notification service is unavailable.
+
+---
+
+# 11. SAFE JOURNEY TRACKER
+
+Create a complete journey system.
+
+### Start journey
+Fields:
+- Starting location
+- Destination
+- Expected arrival time
+- Selected trusted contacts
+- Location-sharing duration
+- Optional journey description
+
+### Active journey
+Display:
+- Journey map
+- Starting point
+- Destination
+- Current location, if available
+- Journey status
+- Expected arrival time
+- Trusted contacts
+- Check-in status
+
+### Journey completion
+- Safe arrival confirmation
+- End journey
+- Stop location sharing
+- Save journey history
+- Notify selected contacts
+
+### Overdue check-in
+If the journey passes its expected arrival:
+- Send a reminder.
+- Ask the user to confirm safety.
+- Follow configured escalation preferences if the user does not respond.
+- Notify trusted contacts with accurate status information.
+
+A missed check-in does not automatically prove the user is in danger.
+
+---
+
+# 12. SAFE ZONE MANAGEMENT
+
+Create geofencing functionality.
+
+Example locations:
+- Home
+- College
+- School
+- Office
+- Hospital
+- Other user-defined places
+
+Features:
+- Create safe zone
+- Select map location
+- Set radius
+- Edit safe zone
+- Delete safe zone
+- Enable or disable alerts
+- Arrival notification
+- Departure notification
+- Manage trusted contacts
+
+Implement using supported Android geofencing capabilities.
+
+Clearly explain background permission and battery limitations.
+
+---
+
+# 13. AI SAFETY ASSISTANT
+
+Build a useful AI-powered assistant.
+
+### Languages
+- Tamil
+- English
+
+### Features
+- Text chat
+- Voice input
+- Speech-to-text
+- AI-generated responses
+- Conversation history
+- Language selection
+- Context-aware app guidance
+
+### Example questions
+- How can I share my location?
+- How can I activate SOS?
+- My family member has not arrived. What should I do?
+- How do I add a family member?
+- How can I prepare for a solo journey?
+- How can I manage my privacy settings?
+
+AI should provide practical and responsible safety guidance.
+
+Do not claim that AI can predict crime, guarantee protection, reliably detect danger or replace emergency services.
+
+AI must never delay emergency action.
+
+Store API credentials on the backend only.
+
+---
+
+# 14. NOTIFICATION SYSTEM
+
+Integrate Firebase Cloud Messaging.
+
+Implement:
+- Family invitation
+- Invitation acceptance
+- Location sharing started
+- Location sharing stopped
+- Journey started
+- Journey reminder
+- Safe arrival
+- Overdue check-in
+- SOS activated
+- SOS acknowledged
+- SOS resolved
+- Safe-zone arrival
+- Safe-zone departure
+
+Features:
+- Push notifications
+- Notification history
+- Read/unread status
+- Notification preferences
+- Delivery status
+- Error handling
+
+Do not expose sensitive location details in lock-screen notification text by default.
+
+---
+
+# 15. MYSQL DATABASE DESIGN
+
+Create Django models and migrations for:
+
+### users
+- id
+- full_name
+- email
+- phone_number
+- password_hash
+- profile_image
+- preferred_language
+- is_verified
+- created_at
+- updated_at
+
+### family_groups
+- id
+- group_name
+- created_by
+- created_at
+
+### family_members
+- id
+- group_id
+- user_id
+- role
+- invitation_status
+- joined_at
+
+### family_invitations
+- id
+- group_id
+- invited_by
+- invitation_code
+- expires_at
+- status
+
+### sharing_permissions
+- id
+- owner_id
+- viewer_id
+- sharing_enabled
+- expires_at
+
+### location_sessions
+- id
+- user_id
+- started_at
+- expires_at
+- status
+
+### location_updates
+- id
+- session_id
+- latitude
+- longitude
+- accuracy
+- recorded_at
+
+### journeys
+- id
+- user_id
+- start_location
+- destination
+- expected_arrival
+- started_at
+- completed_at
+- status
+
+### journey_contacts
+- id
+- journey_id
+- contact_id
+
+### emergency_contacts
+- id
+- user_id
+- contact_name
+- phone_number
+- relationship
+
+### sos_alerts
+- id
+- user_id
+- latitude
+- longitude
+- message
+- status
+- activated_at
+- resolved_at
+
+### sos_acknowledgements
+- id
+- alert_id
+- contact_id
+- acknowledged_at
+
+### safe_zones
+- id
+- user_id
+- zone_name
+- latitude
+- longitude
+- radius
+- is_enabled
+
+### notifications
+- id
+- user_id
+- title
+- message
+- notification_type
+- is_read
+- created_at
+
+### ai_conversations
+- id
+- user_id
+- question
+- answer
+- language
+- created_at
+
+Add:
+- Foreign keys
+- Database constraints
+- Appropriate indexes
+- Validation
+- Timestamps
+- Secure relationships
+- Database migrations
+
+Use Django's secure password handling and appropriate account models.
+
+Apply data retention rules to sensitive location records.
+
+---
+
+# 16. DJANGO REST FRAMEWORK API
+
+Create functional API endpoints.
+
+### Authentication
+POST /api/auth/register/
+POST /api/auth/login/
+POST /api/auth/verify-otp/
+POST /api/auth/refresh/
+POST /api/auth/forgot-password/
+POST /api/auth/reset-password/
+
+### Profile
+GET /api/profile/
+PUT /api/profile/update/
+DELETE /api/profile/delete/
+
+### Family
+POST /api/family/create/
+GET /api/family/list/
+POST /api/family/invite/
+POST /api/family/accept-invite/
+POST /api/family/reject-invite/
+GET /api/family/members/
+DELETE /api/family/member/
+
+### Location
+POST /api/location/start-sharing/
+POST /api/location/update/
+POST /api/location/stop-sharing/
+GET /api/location/family-members/
+
+### Journey
+POST /api/journey/start/
+GET /api/journey/list/
+GET /api/journey/status/
+POST /api/journey/confirm-arrival/
+POST /api/journey/end/
+
+### Emergency
+POST /api/emergency/activate/
+GET /api/emergency/contacts/
+POST /api/emergency/acknowledge/
+POST /api/emergency/resolve/
+GET /api/emergency/history/
+
+### Safe Zones
+POST /api/safe-zones/create/
+GET /api/safe-zones/list/
+PUT /api/safe-zones/update/
+DELETE /api/safe-zones/delete/
+
+### Notifications
+GET /api/notifications/
+POST /api/notifications/mark-read/
+
+### AI
+POST /api/ai/assistant/
+GET /api/ai/history/
+
+For every endpoint implement:
+- Serializer
+- Validation
+- Authentication
+- Permission checking
+- Error handling
+- Database integration
+- Appropriate HTTP status codes
+- API tests
+
+Document every endpoint with request and response examples.
+
+---
+
+# 17. REAL-TIME COMMUNICATION
+
+Use Django Channels and WebSockets.
+
+Implement:
+- Authorized location updates
+- Family status updates
+- Journey progress
+- SOS updates
+- SOS acknowledgement
+
+Verify permissions before sending any real-time location or family data.
+
+Use Redis for a production-ready channel layer.
+
+Handle:
+- Disconnections
+- Reconnection
+- Expired tokens
+- Invalid subscriptions
+- Network failures
+
+---
+
+# 18. PROJECT FOLDER STRUCTURE
+
+Create this monorepo.
+
+SafeCircle/
+|
+|-- mobile/
+|   |-- assets/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- screens/
+|   |   |   |-- auth/
+|   |   |   |-- home/
+|   |   |   |-- family/
+|   |   |   |-- location/
+|   |   |   |-- journey/
+|   |   |   |-- emergency/
+|   |   |   |-- assistant/
+|   |   |   |-- profile/
+|   |   |-- navigation/
+|   |   |-- services/
+|   |   |-- hooks/
+|   |   |-- context/
+|   |   |-- theme/
+|   |   |-- constants/
+|   |   |-- utils/
+|   |-- App.js
+|   |-- app.json
+|   |-- package.json
+|   |-- .env.example
+|
+|-- backend/
+|   |-- config/
+|   |-- apps/
+|   |   |-- accounts/
+|   |   |-- family/
+|   |   |-- locations/
+|   |   |-- journeys/
+|   |   |-- emergency/
+|   |   |-- notifications/
+|   |   |-- ai_assistant/
+|   |-- manage.py
+|   |-- requirements.txt
+|   |-- .env.example
+|
+|-- docs/
+|   |-- README.md
+|   |-- SETUP_GUIDE.md
+|   |-- API_DOCUMENTATION.md
+|   |-- DATABASE_DESIGN.md
+|   |-- TESTING_GUIDE.md
+|   |-- DEPLOYMENT_GUIDE.md
+|
+|-- .gitignore
+|-- README.md
+
+You may expand the structure with additional modules when technically necessary.
+
+---
+
+# 19. WINDOWS INSTALLATION AND SETUP
+
+Provide complete installation instructions for Windows.
+
+### Required software
+- Node.js LTS
+- Python
+- Android Studio
+- Android SDK
+- Compatible Java Development Kit
+- MySQL Server
+- MySQL Workbench
+- Visual Studio Code
+- Git
+
+### Frontend setup
+
+Provide:
+- Expo project creation
+- Package installation
+- Navigation setup
+- Theme setup
+- Android emulator setup
+- Physical phone setup
+- Expo development server commands
+
+### Backend setup
+
+Create Python virtual environment.
+
+Install all required dependencies.
+
+Example commands:
+
+python -m venv venv
+
+venv\Scripts\activate
+
+pip install django djangorestframework djangorestframework-simplejwt mysqlclient channels channels-redis django-cors-headers python-dotenv firebase-admin drf-spectacular
+
+Create the Django project and applications.
+
+Configure MySQL credentials using environment variables.
+
+### MySQL setup
+
+Create database:
+
+CREATE DATABASE safecircle_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+Configure Django database settings.
+
+Run:
+
+python manage.py makemigrations
+
+python manage.py migrate
+
+python manage.py createsuperuser
+
+python manage.py runserver
+
+Provide troubleshooting for:
+- MySQL connection errors
+- MySQL driver installation
+- Database authentication
+- Missing migrations
+- Port conflicts
+- Django import errors
+- Expo dependency conflicts
+- Android emulator connectivity
+
+---
+
+# 20. ENVIRONMENT CONFIGURATION
+
+Create separate .env.example files.
+
+Backend environment variables:
+
+SECRET_KEY=
+DEBUG=
+DB_NAME=safecircle_db
+DB_USER=
+DB_PASSWORD=
+DB_HOST=127.0.0.1
+DB_PORT=3306
+JWT_SECRET=
+AI_API_KEY=
+GOOGLE_MAPS_API_KEY=
+FIREBASE_CREDENTIALS_PATH=
+EMAIL_HOST=
+EMAIL_USER=
+EMAIL_PASSWORD=
+
+Mobile configuration:
+
+EXPO_PUBLIC_API_BASE_URL=
+EXPO_PUBLIC_MAPS_CONFIGURATION=
+
+Never commit real credentials to Git.
+
+Use HTTPS for deployed services.
+
+For Android emulator development, explain why localhost may need to be accessed using the emulator host address. For a physical phone, use the development computer's reachable LAN address and ensure both devices can communicate.
+
+---
+
+# 21. TESTING AND QUALITY ASSURANCE
+
+Create complete test cases.
+
+### Frontend
+- Splash screen
+- Navigation
+- Registration
+- Login
+- Form validation
+- API connection
+- Token refresh
+- GPS permissions
+- Map rendering
+- Location sharing
+- Journey creation
+- SOS activation
+- Notifications
+- Privacy settings
+
+### Backend
+- Authentication
+- User permissions
+- Family group creation
+- Invitations
+- Location access authorization
+- Journey creation
+- Journey completion
+- SOS creation
+- SOS acknowledgement
+- Notification generation
+- AI endpoint
+- Database constraints
+
+### Security
+- Unauthorized access
+- Invalid tokens
+- Expired tokens
+- Cross-family location access
+- Permission bypass attempts
+- Invalid invitation codes
+- Sensitive data exposure
+- Repeated emergency requests
+- Rate limiting
+- Account deletion
+
+### Real Android device testing
+- GPS disabled
+- Internet disconnected
+- App backgrounded
+- App force-stopped
+- Battery saver enabled
+- Notification permission denied
+- Location permission revoked
+- Device restarted
+- Poor network
+- Low battery
+
+Create automated Django tests and frontend tests where appropriate.
+
+Never report a test as passed unless it was actually executed.
+
+---
+
+# 22. ANDROID BUILD AND DEPLOYMENT
+
+Prepare the application for:
+
+- Expo development builds
+- Android APK
+- Android release builds
+- Google Play Store preparation
+
+Use EAS Build or an appropriate native Android build process.
+
+Provide:
+- App package identifier
+- Application icon
+- Splash image
+- Android permissions
+- Version configuration
+- Release signing instructions
+- APK installation steps
+- Build troubleshooting
+
+Deploy the Django backend and MySQL database using a suitable production hosting provider.
+
+Configure:
+- HTTPS
+- Production environment variables
+- Database backups
+- Logging
+- Monitoring
+- Error handling
+- Firebase notifications
+- Secure media storage
+
+Explain any paid API or hosting dependencies and free-tier limitations.
+
+---
+
+# 23. DEVELOPMENT EXECUTION RULES
+
+These rules are mandatory.
+
+1. Create a real, working project.
+2. Generate actual source code.
+3. Never replace implementation with pseudocode.
+4. Do not create only a static UI.
+5. Do not leave important buttons without actions.
+6. Do not hardcode fake users or GPS coordinates as real data.
+7. Connect screens to backend APIs.
+8. Provide exact filenames and full code.
+9. Create proper database models and migrations.
+10. Use reusable React Native components.
+11. Use reusable Django apps and services.
+12. Validate all API inputs.
+13. Implement authentication and authorization.
+14. Protect personal and location information.
+15. Use environment variables for secrets.
+16. Provide complete installation instructions.
+17. Provide expected output after each command.
+18. Test each module before moving forward.
+19. Fix errors before continuing.
+20. Do not remove working features when adding new ones.
+21. Maintain a consistent UI throughout the application.
+22. Keep documentation updated.
+23. Explain any feature that requires external configuration.
+24. Never claim an integration works before testing it.
+25. Keep track of completed and pending modules.
+
+---
+
+# 24. REQUIRED DEVELOPMENT WORKFLOW
+
+Work in the following order.
+
+### PHASE 1 – PROJECT FOUNDATION
+- Create complete folder structure.
+- Create Expo React Native project.
+- Configure navigation.
+- Create branding and theme.
+- Build all major screen layouts.
+- Implement frontend state management.
+- Add API service layer.
+- Test navigation on Android.
+
+### PHASE 2 – BACKEND
+- Create Django project.
+- Configure MySQL.
+- Create all Django applications.
+- Create models.
+- Create serializers.
+- Create views.
+- Configure URLs.
+- Implement JWT authentication.
+- Create migrations.
+- Test API endpoints.
+
+### PHASE 3 – FAMILY SYSTEM
+- Family group creation.
+- Invitations.
+- Member management.
+- QR invitation.
+- Sharing permissions.
+
+### PHASE 4 – LOCATION AND JOURNEY
+- GPS integration.
+- Map integration.
+- Location-sharing sessions.
+- WebSocket communication.
+- Journey creation.
+- Journey tracking.
+- Arrival confirmation.
+- Safe zones.
+
+### PHASE 5 – EMERGENCY
+- Emergency contacts.
+- SOS activation.
+- Backend SOS workflow.
+- Push notifications.
+- Contact acknowledgement.
+- Emergency history.
+
+### PHASE 6 – AI AND VOICE
+- AI assistant.
+- Tamil and English.
+- Voice input.
+- AI chat history.
+- Secure LLM integration.
+
+### PHASE 7 – TESTING
+- Frontend tests.
+- Backend tests.
+- Database tests.
+- Security tests.
+- Android real-device testing.
+
+### PHASE 8 – RELEASE
+- Production configuration.
+- Android APK build.
+- Backend deployment.
+- Final documentation.
+- Release checklist.
+
+---
+
+# 25. FINAL EXPECTED PRODUCT
+
+Deliver a fully integrated SafeCircle Android application with:
+
+1. Professional premium blue-and-white design.
+2. Complete Android screen navigation.
+3. User registration and login.
+4. OTP verification.
+5. Family group management.
+6. QR-based invitations.
+7. Permission-based live GPS sharing.
+8. Family map.
+9. Journey tracking.
+10. Safe arrival confirmation.
+11. Emergency SOS.
+12. Trusted contacts.
+13. Push notifications.
+14. Safe zones.
+15. Tamil and English AI safety assistant.
+16. Voice interaction.
+17. Journey history.
+18. SOS history.
+19. Privacy controls.
+20. Django REST Framework backend.
+21. MySQL database.
+22. WebSocket integration.
+23. Secure authentication.
+24. Automated tests.
+25. Android APK generation.
+26. Deployment documentation.
+
+The application must be designed for future expansion and potential commercial use.
+
+Do not promise that the app guarantees physical safety or emergency response. Clearly disclose technical limitations such as GPS availability, internet connectivity, battery usage and notification delivery.
+
+---
+
+# 26. START DEVELOPMENT NOW
+
+Begin creating the actual SafeCircle project.
+
+Do not ask me to repeat the project requirements.
+
+Do not stop after explaining the architecture.
+
+First inspect the available development environment and determine which files and tools are available.
+
+Then create the complete project structure and start implementing Phase 1.
+
+For every implementation stage:
+- State the files being created.
+- Provide complete source code.
+- Give exact installation commands.
+- Explain where to execute each command.
+- Explain how to run the application.
+- Provide expected output.
+- Provide testing steps.
+- Fix errors before continuing.
+- Update the completed and pending task list.
+
+If you have workspace or terminal access, create and modify the actual files instead of merely printing code snippets.
+
+If a required external service needs my credentials or approval, build the integration interface and clearly identify the configuration I must supply. Never invent credentials or claim an unconfigured integration is operational.
+
+**FINAL INSTRUCTION: DEVELOP SAFECIRCLE AS A COMPLETE, REAL, SECURE, FUNCTIONAL AND EXPANDABLE ANDROID APPLICATION. START WITH THE ACTUAL PROJECT FILES AND CONTINUE THROUGH ALL DEVELOPMENT PHASES.**
